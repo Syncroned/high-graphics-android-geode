@@ -279,6 +279,12 @@ void HighTexturesPopup::handleDownloadFinish(web::WebResponse res, std::shared_p
 }
 
 void HighTexturesPopup::startDownload() {
+    auto linksIt = m_links.find(m_gameVersion);
+    if (linksIt == m_links.end() || linksIt->second.empty()) {
+        downloadFailed(fmt::format("No texture download links exist for GD {}.", m_gameVersion));
+        return;
+    }
+    auto const& links = linksIt->second;
     auto num = std::make_shared<int>(0);
 
     m_closeBtn->setVisible(false);
@@ -288,7 +294,7 @@ void HighTexturesPopup::startDownload() {
     m_downloadLabel->setVisible(true);
     m_downloadLabel->runAction(CCFadeIn::create(0.5f));
 
-    m_chatLabel->setString(fmt::format("Downloading high graphics textures...\n({}) ", m_links[m_gameVersion][0]).c_str());
+    m_chatLabel->setString(fmt::format("Downloading high graphics textures...\n({}) ", links[0]).c_str());
 
     m_downloadBtn->setVisible(false);
     m_extractBtn->setVisible(false);
@@ -307,9 +313,9 @@ void HighTexturesPopup::startDownload() {
         setDownloadPercentage(p.downloadProgress().value_or(0.f), { 255, 255, 255 });
     });
 
-    log::debug("Starting downloading from link: {}", m_links[m_gameVersion][0]);
+    log::debug("Starting downloading from link: {}", links[0]);
     m_downloadListener.spawn(
-        req.get(m_links[m_gameVersion][0]),
+        req.get(links[0]),
         [this, num, path] (web::WebResponse res) {
         handleDownloadFinish(res, num, path);
         }
